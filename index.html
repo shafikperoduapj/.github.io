@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Loan Calculator</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #28a745;
+            --background-color: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .calculator-container {
+            background: var(--card-background);
+            max-width: 800px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .label-container {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .value-display {
+            color: var(--primary-color);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .result-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .monthly-payment {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+
+        .breakdown-item {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 0.9rem;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <!-- Left Side: Inputs -->
+    <div class="input-section">
+        <h2 style="margin-top: 0; color: var(--primary-color);">Car Loan Calculator</h2>
+        
+        <!-- Vehicle Price -->
+        <div class="form-group">
+            <div class="label-container">
+                <label for="carPrice">Vehicle Price (RM)</label>
+                <span class="value-display" id="carPriceVal">45,000</span>
+            </div>
+            <input type="range" id="carPrice" min="20000" max="150000" step="1000" value="45000">
+        </div>
+
+        <!-- Down Payment -->
+        <div class="form-group">
+            <div class="label-container">
+                <label for="downPayment">Down Payment (RM)</label>
+                <span class="value-display" id="downPaymentVal">4,500</span>
+            </div>
+            <input type="range" id="downPayment" min="0" max="50000" step="500" value="45000">
+        </div>
+
+        <!-- Interest Rate -->
+        <div class="form-group">
+            <div class="label-container">
+                <label for="interestRate">Interest Rate (%)</label>
+                <span class="value-display" id="interestRateVal">3.5%</span>
+            </div>
+            <input type="range" id="interestRate" min="1" max="7" step="0.1" value="3.5">
+        </div>
+
+        <!-- Loan Period -->
+        <div class="form-group">
+            <div class="label-container">
+                <label for="loanTerm">Loan Period (Years)</label>
+                <span class="value-display" id="loanTermVal">7 Years</span>
+            </div>
+            <input type="range" id="loanTerm" min="1" max="9" step="1" value="7">
+        </div>
+    </div>
+
+    <!-- Right Side: Results -->
+    <div class="result-section">
+        <div class="result-title">Estimated Monthly Installment</div>
+        <div class="monthly-payment" id="monthlyInstallment">RM 0.00</div>
+        
+        <div class="breakdown-item">
+            <span>Total Loan Amount</span>
+            <span id="breakdownLoanAmt">RM 0.00</span>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Interest Payable</span>
+            <span id="breakdownInterest">RM 0.00</span>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Repayment Amount</span>
+            <span id="breakdownRepayment">RM 0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const carPriceInput = document.getElementById('carPrice');
+    const downPaymentInput = document.getElementById('downPayment');
+    const interestRateInput = document.getElementById('interestRate');
+    const loanTermInput = document.getElementById('loanTerm');
+
+    const carPriceVal = document.getElementById('carPriceVal');
+    const downPaymentVal = document.getElementById('downPaymentVal');
+    const interestRateVal = document.getElementById('interestRateVal');
+    const loanTermVal = document.getElementById('loanTermVal');
+
+    const monthlyInstallmentDisplay = document.getElementById('monthlyInstallment');
+    const breakdownLoanAmt = document.getElementById('breakdownLoanAmt');
+    const breakdownInterest = document.getElementById('breakdownInterest');
+    const breakdownRepayment = document.getElementById('breakdownRepayment');
+
+    // Format number with commas
+    function formatCurrency(num) {
+        return num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Calculation Logic (Fixed/Flat Rate Loan Formula used by Malaysian Banks)
+    function calculateLoan() {
+        let price = parseFloat(carPriceInput.value);
+        let downPayment = parseFloat(downPaymentInput.value);
+        let rate = parseFloat(interestRateInput.value) / 100;
+        let years = parseInt(loanTermInput.value);
+
+        // Cap down payment to not exceed vehicle price
+        if (downPayment > price) {
+            downPayment = price;
+            downPaymentInput.value = price;
+        }
+        // Update the maximum limit of downpayment slider based on car price
+        downPaymentInput.max = price;
+
+        // UI Updates for labels
+        carPriceVal.innerText = parseFloat(price).toLocaleString('en-MY');
+        downPaymentVal.innerText = parseFloat(downPayment).toLocaleString('en-MY');
+        interestRateVal.innerText = rate * 100 + '%';
+        loanTermVal.innerText = years + ' Years';
+
+        // Math
+        let principal = price - downPayment;
+        let totalInterest = principal * rate * years;
+        let totalRepayment = principal + totalInterest;
+        let totalMonths = years * 12;
+        let monthlyInstallment = totalMonths > 0 ? (totalRepayment / totalMonths) : 0;
+
+        // Output Display
+        monthlyInstallmentDisplay.innerText = 'RM ' + formatCurrency(monthlyInstallment);
+        breakdownLoanAmt.innerText = 'RM ' + formatCurrency(principal);
+        breakdownInterest.innerText = 'RM ' + formatCurrency(totalInterest);
+        breakdownRepayment.innerText = 'RM ' + formatCurrency(totalRepayment);
+    }
+
+    // Event Listeners
+    carPriceInput.addEventListener('input', calculateLoan);
+    downPaymentInput.addEventListener('input', calculateLoan);
+    interestRateInput.addEventListener('input', calculateLoan);
+    loanTermInput.addEventListener('input', calculateLoan);
+
+    // Initial Calculation on Page Load
+    calculateLoan();
+</script>
+
+</body>
+</html>
